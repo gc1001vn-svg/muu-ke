@@ -261,9 +261,11 @@ describe('3.5 Cầu thang', () => {
     expect(m.luot).toBe(0);
     expect(di({ ...s, nguoiChoi: { ...s.nguoiChoi, mau: 3 } }, h(0, -4)).nguoiChoi.mau).toBe(3);
   });
-  it('giết hết địch → không hồi máu (nâng cấp làm ở M4)', () => {
+  it('giết hết địch → không hồi máu, được chọn 1 trong 3 nâng cấp', () => {
     const s = dungBan({ nguoi: h(0, -3), mau: 2, cauThang: h(0, -4) });
-    expect(di(s, h(0, -4)).nguoiChoi.mau).toBe(2);
+    const m = di(s, h(0, -4));
+    expect(m.nguoiChoi.mau).toBe(2);
+    expect(m.choChon).toHaveLength(3);
   });
   it('qua tầng 8 → thắng', () => {
     const s = dungBan({ nguoi: h(0, -3), cauThang: h(0, -4), tang: 8 });

@@ -1,7 +1,7 @@
 import type { TrangThai } from './logic/state';
 
 export const KHOA_LUU = 'muu-ke';
-export const PHIEN_BAN_DU_LIEU = 2; // 2: thêm địch (M2)
+export const PHIEN_BAN_DU_LIEU = 3; // 2: thêm địch (M2) · 3: giáo, bom, nâng cấp, hoàn tác (M4)
 
 export interface CaiDat {
   chamHaiLan: boolean;
@@ -10,6 +10,8 @@ export interface CaiDat {
 export interface DuLieuLuu {
   phienBan: number;
   van: TrangThai | null;
+  /** Trạng thái trước hành động vừa làm, để hoàn tác. */
+  truoc: TrangThai | null;
   kyLuc: number;
   caiDat: CaiDat;
 }
@@ -19,6 +21,7 @@ type Kho = Pick<Storage, 'getItem' | 'setItem'>;
 export const duLieuTrong = (): DuLieuLuu => ({
   phienBan: PHIEN_BAN_DU_LIEU,
   van: null,
+  truoc: null,
   kyLuc: 0,
   caiDat: { chamHaiLan: true },
 });

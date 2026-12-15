@@ -13,8 +13,13 @@ export interface Tang {
 /** Số địch: tầng 1–2: 2 con, cứ 2 tầng thêm 1 con, tối đa 6. */
 export const soDich = (tang: number): number => Math.min(6, 2 + Math.floor((tang - 1) / 2));
 
-/** Loại địch có thể xuất hiện ở tầng này. M4 thêm lính bom (từ tầng 3), lính khiên (từ tầng 5). */
-export const loaiCoThe = (_tang: number): LoaiDich[] => ['kiem', 'cung'];
+/** Loại địch có thể xuất hiện ở tầng này: lính bom từ tầng 3, lính khiên từ tầng 5. */
+export function loaiCoThe(tang: number): LoaiDich[] {
+  const ds: LoaiDich[] = ['kiem', 'cung'];
+  if (tang >= 3) ds.push('bom');
+  if (tang >= 5) ds.push('khien');
+  return ds;
+}
 
 const DICH_CACH_XA = 3; // địch đứng cách chỗ bắt đầu ít nhất 3 ô
 
@@ -67,10 +72,10 @@ export function taoTang(seed: number, tang: number): Tang {
     const loai = loaiCoThe(tang);
     const dich: Dich[] = choDich.slice(0, soDich(tang)).map((vi, i) => {
       const l = rng.chon(loai);
-      return { id: i + 1, loai: l, vi, mau: MAU_DICH[l], bao: null };
+      return { id: i + 1, loai: l, vi, mau: MAU_DICH[l], bao: null, hoiChieu: 0 };
     });
     // Báo đòn đầu tầng (chưa di chuyển): ai đã nhắm được người chơi thì báo luôn.
-    const tam = { o, nguoiChoi: { vi: batDau, mau: 1, mauToiDa: 1 }, dich } as TrangThai;
+    const tam = { o, nguoiChoi: { vi: batDau }, dich } as TrangThai;
     for (const d of dich) d.bao = lapKeHoach(tam, d);
     return { o, batDau, cauThang, dich };
   }
@@ -82,11 +87,15 @@ export function taoVanMoi(seed: number): TrangThai {
     seed: seed >>> 0,
     tang: 1,
     o: t.o,
-    nguoiChoi: { vi: t.batDau, mau: MAU_KHOI_DAU, mauToiDa: MAU_KHOI_DAU },
+    nguoiChoi: { vi: t.batDau, mau: MAU_KHOI_DAU, mauToiDa: MAU_KHOI_DAU, giao: null },
     dich: t.dich,
+    bom: [],
     soDichGiet: 0,
     luot: 0,
     ketQua: 'dangChoi',
+    nangCap: [],
+    tangNay: { daLuot: false, giapCon: false, daHoanTac: false },
+    choChon: null,
   };
 }
 

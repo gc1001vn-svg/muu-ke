@@ -1,5 +1,5 @@
-import { type Hex, bang, hexRaPixel, ke, khoa, pixelRaHex, tatCaO } from '../logic/hex';
-import { duongDon } from '../logic/enemies';
+import { type Hex, bang, hexRaPixel, ke, khoa, langGieng, pixelRaHex, tatCaO } from '../logic/hex';
+import { donViTai, duongDon } from '../logic/enemies';
 import type { Dich } from '../logic/state';
 import { BAN_KINH, type TrangThai } from '../logic/state';
 
@@ -19,6 +19,8 @@ export const MAU = {
   nham: '#ff3347',
   kiem: '#d93a46',
   cung: '#e07b00',
+  bom: '#8e4ec6',
+  khien: '#3e6fb0',
 };
 
 /** Kích thước bàn tính theo khung chứa. */
@@ -59,20 +61,25 @@ function duongLucGiac(ctx: CanvasRenderingContext2D, x: number, y: number, co: n
 export interface CanhVe {
   s: TrangThai;
   chon: Hex | null;
+  /** Ô có chấm sáng: đi được (thường) hoặc lướt tới được. */
   diDuoc: Hex[];
+  /** Địch ném giáo trúng được (đang ngắm giáo). */
+  mucNem: Hex[];
 }
 
-export function veBan(ctx: CanvasRenderingContext2D, b: BoCuc, { s, chon, diDuoc }: CanhVe): void {
+export function veBan(ctx: CanvasRenderingContext2D, b: BoCuc, { s, chon, diDuoc, mucNem }: CanhVe): void {
   ctx.fillStyle = MAU.nen;
   ctx.fillRect(0, 0, b.rong, b.cao);
   const diDuocSet = new Set(diDuoc.map(khoa));
   const coO = b.co - 1.5; // chừa khe giữa các ô
+  const tam = (h: Hex) => {
+    const p = hexRaPixel(h, b.co);
+    return { x: b.cx + p.x, y: b.cy + p.y };
+  };
 
   for (const h of tatCaO(BAN_KINH)) {
     const loai = s.o[khoa(h)];
-    const p = hexRaPixel(h, b.co);
-    const x = b.cx + p.x;
-    const y = b.cy + p.y;
+    const { x, y } = tam(h);
 
     if (loai === 'vuc') {
       duongLucGiac(ctx, x, y, coO);
@@ -120,34 +127,52 @@ export function veBan(ctx: CanvasRenderingContext2D, b: BoCuc, { s, chon, diDuoc
     }
   }
 
-  const tam = (h: Hex) => {
-    const p = hexRaPixel(h, b.co);
-    return { x: b.cx + p.x, y: b.cy + p.y };
-  };
-
-  // Ô bị nhắm: tô đỏ.
+  // Ô bị nhắm: tô đỏ (đòn đã báo + vùng bom nổ).
   const don = s.dich.map((d) => ({ d, ...duongDon(s, d) }));
-  for (const { cacO } of don) {
-    for (const h of cacO) {
-      const p = tam(h);
-      duongLucGiac(ctx, p.x, p.y, coO);
-      ctx.fillStyle = MAU.nhamTo;
-      ctx.fill();
-    }
+  const vungBom = s.bom.flatMap((bo) => [bo.vi, ...langGieng(bo.vi)]).filter((h) => s.o[khoa(h)] !== undefined);
+  for (const h of [...don.flatMap((x) => x.cacO), ...vungBom]) {
+    const p = tam(h);
+    duongLucGiac(ctx, p.x, p.y, coO);
+    ctx.fillStyle = MAU.nhamTo;
+    ctx.fill();
   }
 
+  // Giáo nằm trên bàn.
+  if (s.nguoiChoi.giao) veGiao(ctx, tam(s.nguoiChoi.giao), b.co);
+
   // Địch.
-  for (const d of s.dich) veDich(ctx, d, tam(d.vi), b.co, ke(d.vi, s.nguoiChoi.vi));
+  for (const d of s.dich) veDich(ctx, d, tam(d.vi), b.co, ke(d.vi, s.nguoiChoi.vi) && d.loai !== 'khien');
 
   // Người chơi.
-  const pn = hexRaPixel(s.nguoiChoi.vi, b.co);
+  const pn = tam(s.nguoiChoi.vi);
   ctx.beginPath();
-  ctx.arc(b.cx + pn.x, b.cy + pn.y, b.co * 0.52, 0, Math.PI * 2);
+  ctx.arc(pn.x, pn.y, b.co * 0.52, 0, Math.PI * 2);
   ctx.fillStyle = MAU.nguoi;
   ctx.fill();
   ctx.lineWidth = Math.max(3, b.co * 0.12);
-  ctx.strokeStyle = MAU.vienNguoi;
+  ctx.strokeStyle = s.tangNay.giapCon ? '#5ab0ff' : MAU.vienNguoi;
   ctx.stroke();
+  if (!s.nguoiChoi.giao) {
+    // Đang cầm giáo: vạch nhỏ trên thân.
+    ctx.strokeStyle = '#555';
+    ctx.lineWidth = Math.max(2, b.co * 0.08);
+    ctx.beginPath();
+    ctx.moveTo(pn.x - b.co * 0.25, pn.y + b.co * 0.25);
+    ctx.lineTo(pn.x + b.co * 0.25, pn.y - b.co * 0.25);
+    ctx.stroke();
+  }
+
+  // Ngắm giáo: vòng vàng quanh địch trúng được.
+  for (const h of mucNem) {
+    const p = tam(h);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, b.co * 0.68, 0, Math.PI * 2);
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = MAU.chon;
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
   // Mũi tên hướng đòn + ✕ ở ô ăn đòn (vẽ trên cùng để không bị che).
   for (const { d, cacO, trung } of don) {
@@ -157,15 +182,55 @@ export function veBan(ctx: CanvasRenderingContext2D, b: BoCuc, { s, chon, diDuoc
     veMuiTen(ctx, dau, cuoi, b.co);
     for (const h of d.bao.kieu === 'chem' ? cacO : trung ? [trung] : []) veDauX(ctx, tam(h), b.co);
   }
+  // Bom: quả bom + số lượt còn lại; ✕ trên đơn vị đang đứng trong vùng nổ.
+  for (const h of vungBom) if (donViTai(s, h)) veDauX(ctx, tam(h), b.co);
+  for (const bo of s.bom) veQuaBom(ctx, tam(bo.vi), b.co, bo.hen);
 
   // Ô đang chọn: viền sáng dày.
   if (chon && !bang(chon, s.nguoiChoi.vi)) {
-    const pc = hexRaPixel(chon, b.co);
-    duongLucGiac(ctx, b.cx + pc.x, b.cy + pc.y, coO - 2);
+    const pc = tam(chon);
+    duongLucGiac(ctx, pc.x, pc.y, coO - 2);
     ctx.lineWidth = 4;
     ctx.strokeStyle = MAU.chon;
     ctx.stroke();
   }
+}
+
+function veGiao(ctx: CanvasRenderingContext2D, p: { x: number; y: number }, co: number): void {
+  const k = co * 0.55;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#d9c38a';
+  ctx.lineWidth = Math.max(3, co * 0.1);
+  ctx.beginPath();
+  ctx.moveTo(p.x - k, p.y + k * 0.6);
+  ctx.lineTo(p.x + k, p.y - k * 0.6);
+  ctx.stroke();
+  ctx.fillStyle = '#f2f2f2';
+  ctx.beginPath();
+  ctx.moveTo(p.x + k * 1.15, p.y - k * 0.69);
+  ctx.lineTo(p.x + k * 0.7, p.y - k * 0.62);
+  ctx.lineTo(p.x + k * 0.86, p.y - k * 0.2);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function veQuaBom(ctx: CanvasRenderingContext2D, p: { x: number; y: number }, co: number, hen: number): void {
+  // Đặt lệch lên góc trên để không che đơn vị đứng ở tâm ô.
+  const x = p.x + co * 0.42;
+  const y = p.y - co * 0.42;
+  const r = co * 0.3;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = '#111';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#ff9f1a';
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `bold ${Math.round(r * 1.3)}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(hen), x, y + 1);
 }
 
 function veDauX(ctx: CanvasRenderingContext2D, p: { x: number; y: number }, co: number): void {
@@ -227,7 +292,7 @@ function veDich(
   const r = co * 0.5;
   ctx.beginPath();
   ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-  ctx.fillStyle = d.loai === 'kiem' ? MAU.kiem : MAU.cung;
+  ctx.fillStyle = MAU[d.loai];
   ctx.fill();
   ctx.lineWidth = dayDuoc ? 3 : 2;
   ctx.strokeStyle = dayDuoc ? '#ffffff' : '#000000';
@@ -244,6 +309,31 @@ function veDich(
     ctx.lineTo(p.x + k, p.y - k);
     ctx.moveTo(p.x - k * 0.75, p.y + k * 0.05);
     ctx.lineTo(p.x - k * 0.05, p.y + k * 0.75);
+  } else if (d.loai === 'khien') {
+    // Tấm khiên.
+    const w = r * 0.55;
+    ctx.moveTo(p.x - w, p.y - w * 0.9);
+    ctx.lineTo(p.x + w, p.y - w * 0.9);
+    ctx.lineTo(p.x + w, p.y);
+    ctx.quadraticCurveTo(p.x + w, p.y + w * 0.8, p.x, p.y + w * 1.1);
+    ctx.quadraticCurveTo(p.x - w, p.y + w * 0.8, p.x - w, p.y);
+    ctx.closePath();
+  } else if (d.loai === 'bom') {
+    // Quả bom tô đặc + ngòi cong + tia lửa (không dùng vạch chéo để khỏi giống ký hiệu ♂).
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(p.x, p.y + r * 0.15, r * 0.4, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - r * 0.25);
+    ctx.quadraticCurveTo(p.x, p.y - r * 0.6, p.x + r * 0.3, p.y - r * 0.6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(p.x + r * 0.38, p.y - r * 0.62, r * 0.14, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffcc33';
+    ctx.fill();
+    ctx.beginPath();
   } else {
     // Cánh cung + dây.
     ctx.arc(p.x - r * 0.25, p.y, r * 0.6, -Math.PI / 2.4, Math.PI / 2.4);

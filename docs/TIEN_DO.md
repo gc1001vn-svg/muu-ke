@@ -7,8 +7,8 @@ Kế hoạch đầy đủ: `docs/GAME_SPEC.md` mục 6.
 | M0 | Khung dự án, PWA, đưa lên GitHub Pages | ✅ Lên mạng 15/12/2026 — chờ anh thử trên iPhone |
 | M1 | Bàn cờ lục giác, di chuyển, tự lưu | ✅ Xong 15/12/2026 — chờ anh thử trên iPhone |
 | M2 | Lính kiếm, cung thủ, báo đòn, đẩy, máu, thua | ✅ Xong 15/12/2026 — chờ anh thử trên iPhone |
-| M3 | Sinh tầng theo seed, 8 tầng, điểm, kỷ lục | ⏳ |
-| M4 | Ném giáo, lính bom, lính khiên, nâng cấp, hoàn tác | ⏳ |
+| M3 | Sinh tầng theo seed, 8 tầng, điểm, kỷ lục | ✅ Làm dần trong M1, M2, M4 (nút Chơi lại ở M4) |
+| M4 | Ném giáo, lính bom, lính khiên, nâng cấp, hoàn tác | ✅ Xong 15/12/2026 — chờ anh thử trên iPhone |
 | M5 | Hướng dẫn, thử thách hằng ngày, cài đặt, chỉnh độ khó | ⏳ |
 
 ## M0 — đã có
@@ -51,6 +51,36 @@ Kế hoạch đầy đủ: `docs/GAME_SPEC.md` mục 6.
   thì ăn đòn. Lý do: nếu ô cố định thì đẩy không bao giờ cứu được mình, mất nửa cái hay của đẩy (giống *Into the Breach*).
 - Cung thủ bắn bay qua vực (vực không chắn tên), chỉ đơn vị chắn.
 - Đi vào cầu thang là qua tầng ngay, địch không kịp ra đòn lượt đó.
+
+## M4 — đã có
+- Ném giáo (nút **Giáo** → chạm địch có vòng vàng): thẳng hàng, tầm 3 (+1 nếu có Giáo xa), không bị chắn,
+  1 sát thương; giáo rơi tại ô đó, đi vào để nhặt. Sang tầng mới giáo tự về tay.
+- Lính bom (tím, từ tầng 3): giữ cách 2–3 ô, ném bom vào ô người chơi, nghỉ 2 lượt rồi ném tiếp.
+  Lính khiên (xanh, từ tầng 5): 2 máu, như lính kiếm, không đẩy được (đẩy địch khác va vào nó thì nó vẫn mất máu).
+- 6 nâng cấp (`src/logic/upgrades.ts`): qua tầng đã giết hết địch → chọn 1 trong 3 (ngẫu nhiên theo seed).
+  Chọn nâng cấp không tốn lượt. Giáp: viền người chơi xanh + ⛨ trên thanh máu.
+- Hoàn tác (`src/logic/undo.ts`): 1 lần mỗi tầng, lưu cả `truoc` vào bộ nhớ (dữ liệu lưu phiên bản 3).
+  Không hoàn tác qua tầng, không hoàn tác việc chọn nâng cấp; hoàn tác được nước làm mình thua (màn Thua có nút).
+- Màn kết thúc: **Chơi lại** · Về màn hình chính (· Hoàn tác nếu còn).
+- 104 test, gồm `tests/van-tron.test.ts`: người chơi máy (`tests/bot.ts`, nhìn trước 1 lượt) chơi trọn 40 ván,
+  kiểm bất biến + tất định. Hiện nó thắng 26/40 — dùng để chỉnh độ khó ở M5.
+
+### Quyết định thiết kế (M4)
+- **Bom đếm ngược 2 lượt** (GAME_SPEC ghi "nổ ở lượt địch kế tiếp"). Lý do: bom rơi đúng ô mình, bán kính 1,
+  mỗi lượt chỉ đi 1 ô → nổ sau 1 lượt thì không bao giờ né được. Đo bằng người chơi máy: nổ sau 1 lượt thắng
+  3/40 ván, sau 2 lượt thắng 26/40. Muốn trả lại: đổi `BOM_HEN` trong `src/logic/enemies.ts` về 1.
+- **Đứng chờ** (luật mới): chỉ khi không còn nước nào (bị vây kín bởi vực/mép/lính khiên, không có giáo), chạm
+  vào mình để đứng chờ 1 lượt — tránh kẹt cả ván.
+- Lướt: ô giữa phải trống (không vực, không địch); đi ngang qua ô có giáo thì nhặt luôn.
+- Đẩy mạnh: đẩy từng ô một; ô thứ 2 bị chặn thì địch lùi 1 rồi va.
+
+## Kiểm tra M4 trên iPhone (anh làm)
+1. Mở app, đợi vài giây, tắt hẳn rồi mở lại (dưới màn chính ghi "0.4.0 (M4)").
+2. **Ván mới** → bấm **Giáo** → địch thẳng hàng trong 3 ô có vòng vàng → chạm 2 lần để ném. Nút đổi thành
+   "Nhặt giáo"; đi vào ô có cây giáo để nhặt lại.
+3. Đi một nước dở → bấm **Hoàn tác** → quay lại như cũ; nút thành "Hoàn tác (đã dùng)".
+4. Giết hết địch rồi xuống cầu thang → hiện 3 nâng cấp → chạm 2 lần để chọn.
+5. Từ tầng 3: lính bom tím ném quả bom có số 2 → vùng đỏ quanh nó; đi 2 bước ra khỏi vùng đỏ là né được.
 
 ## Kiểm tra M2 trên iPhone (anh làm)
 1. Mở app, đợi vài giây, tắt hẳn rồi mở lại để lấy bản mới (dưới màn chính ghi "0.2.0 (M2)").

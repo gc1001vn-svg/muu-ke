@@ -81,3 +81,17 @@ html, body {
 .goi-y { min-height: 2.7em; line-height: 1.35; text-align: center; color: var(--nhan); font-size: 15px; display: flex; align-items: center; justify-content: center; }
 .hang-nut { display: flex; gap: 10px; }
 .hang-nut .nut { flex: 1; }
+.nut.dang-bat { border-color: var(--nhan); background: #2a2410; color: var(--nhan); }
+.thanh-tren .mau .giap { color: #5ab0ff; margin-left: 4px; }
+.bang-nang-cap { display: flex; flex-direction: column; gap: 8px; }
+.bang-nang-cap[hidden], .hang-nut[hidden], .nut[hidden] { display: none; }
+.nut-nang-cap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 14px;
+  text-align: left;
+}
+.nut-nang-cap small { font-weight: 400; font-size: 13px; color: var(--mo); }
+.hang-nut .nut { font-size: 16px; padding: 0 4px; }
