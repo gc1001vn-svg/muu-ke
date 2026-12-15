@@ -52,3 +52,32 @@ html, body {
 }
 .nut:disabled { opacity: 0.45; }
 .chan { text-align: center; color: var(--mo); font-size: 12px; }
+.nut-chinh { border-color: var(--nhan); background: #2a2410; }
+
+/* Màn hình trận */
+.thanh-tren {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.thanh-tren .mau { color: #ff4d5e; font-size: 24px; letter-spacing: 2px; }
+.thanh-tren .mau .mat { color: #5a3a40; }
+.nut-nho {
+  width: 44px;
+  height: 44px;
+  border: 2px solid #3a4150;
+  border-radius: 10px;
+  background: #1a1e26;
+  color: var(--chu);
+  font-size: 24px;
+  line-height: 1;
+}
+.vung-ban { flex: 1; min-height: 0; position: relative; margin: 0 -12px; }
+.vung-ban canvas { position: absolute; inset: 0; touch-action: none; }
+.vung-duoi { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
+.goi-y { min-height: 24px; text-align: center; color: var(--nhan); font-size: 16px; }
+.hang-nut { display: flex; gap: 10px; }
+.hang-nut .nut { flex: 1; }

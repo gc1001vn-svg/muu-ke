@@ -1,0 +1,45 @@
+import type { TrangThai } from './logic/state';
+
+export const KHOA_LUU = 'muu-ke';
+export const PHIEN_BAN_DU_LIEU = 1;
+
+export interface CaiDat {
+  chamHaiLan: boolean;
+}
+
+export interface DuLieuLuu {
+  phienBan: number;
+  van: TrangThai | null;
+  kyLuc: number;
+  caiDat: CaiDat;
+}
+
+type Kho = Pick<Storage, 'getItem' | 'setItem'>;
+
+export const duLieuTrong = (): DuLieuLuu => ({
+  phienBan: PHIEN_BAN_DU_LIEU,
+  van: null,
+  kyLuc: 0,
+  caiDat: { chamHaiLan: true },
+});
+
+/** Đọc dữ liệu đã lưu. Hỏng hoặc khác phiên bản → dữ liệu trống. */
+export function docLuu(kho: Kho = localStorage): DuLieuLuu {
+  try {
+    const chu = kho.getItem(KHOA_LUU);
+    if (!chu) return duLieuTrong();
+    const d = JSON.parse(chu) as DuLieuLuu;
+    if (d?.phienBan !== PHIEN_BAN_DU_LIEU) return duLieuTrong();
+    return { ...duLieuTrong(), ...d, caiDat: { ...duLieuTrong().caiDat, ...d.caiDat } };
+  } catch {
+    return duLieuTrong();
+  }
+}
+
+export function ghiLuu(d: DuLieuLuu, kho: Kho = localStorage): void {
+  try {
+    kho.setItem(KHOA_LUU, JSON.stringify(d));
+  } catch {
+    // Bộ nhớ đầy hoặc bị chặn: bỏ qua, game vẫn chơi tiếp được.
+  }
+}
