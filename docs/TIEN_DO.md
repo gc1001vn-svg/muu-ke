@@ -4,7 +4,7 @@ Kế hoạch đầy đủ: `docs/GAME_SPEC.md` mục 6.
 
 | Mốc | Nội dung | Trạng thái |
 |---|---|---|
-| M0 | Khung dự án, PWA, đưa lên GitHub Pages | 🟡 Code xong 15/12/2026, build trên GitHub xanh — **chờ bật Pages** (xem dưới) |
+| M0 | Khung dự án, PWA, đưa lên GitHub Pages | ✅ Lên mạng 15/12/2026 — chờ anh thử trên iPhone |
 | M1 | Bàn cờ lục giác, di chuyển, tự lưu | ⏳ Chưa làm |
 | M2 | Lính kiếm, cung thủ, báo đòn, đẩy, máu, thua | ⏳ |
 | M3 | Sinh tầng theo seed, 8 tầng, điểm, kỷ lục | ⏳ |
@@ -18,13 +18,13 @@ Kế hoạch đầy đủ: `docs/GAME_SPEC.md` mục 6.
 - Đã thử bằng Chromium giả lập iPhone 13: tải trang → ngắt mạng → tải lại → vẫn hiện "Mưu Kế".
 - GitHub Actions `.github/workflows/deploy.yml`: đẩy lên `main` → `npm run check` → GitHub Pages.
 
-## Đang kẹt: GitHub Pages chưa bật (15/12/2026)
-- Repo đang **private**. GitHub Free chỉ cho Pages ở repo public (GitHub Pro mới cho private).
-- Máy ảo không bật Pages được (API `/pages` bị proxy chặn) → anh bật ở https://github.com/gc1001vn-svg/muu-ke/settings/pages, mục Source chọn **GitHub Actions**.
-- Bật xong: chạy lại bước đưa lên ở https://github.com/gc1001vn-svg/muu-ke/actions (hoặc đẩy commit mới lên `main`).
+## Đưa lên mạng
+- Link: https://gc1001vn-svg.github.io/muu-ke/ — repo **public** (GitHub Free chỉ cho Pages ở repo public).
+- Pages bật kiểu Source = GitHub Actions (anh bật 15/12). Máy ảo không đổi được cài đặt repo (proxy chặn).
+- Đã thử trang thật bằng Chromium giả lập iPhone 13: HTTP 200, manifest, biểu tượng, ngắt mạng tải lại vẫn chạy.
 
 ## Kiểm tra M0 trên iPhone (anh làm)
-1. Mở Safari, vào link trang game (ghi ở README).
+1. Mở Safari, vào https://gc1001vn-svg.github.io/muu-ke/
 2. Bấm nút Chia sẻ (ô vuông có mũi tên lên) → **Thêm vào MH chính** → **Thêm**.
 3. Mở app "Mưu Kế" từ màn hình chính một lần (để nó lưu file), đóng app.
 4. Bật **chế độ máy bay** → mở lại app → phải thấy chữ "Mưu Kế" vàng trên nền tối.
