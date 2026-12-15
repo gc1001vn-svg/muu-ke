@@ -78,6 +78,6 @@ html, body {
 .vung-ban { flex: 1; min-height: 0; position: relative; margin: 0 -12px; }
 .vung-ban canvas { position: absolute; inset: 0; touch-action: none; }
 .vung-duoi { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
-.goi-y { min-height: 24px; text-align: center; color: var(--nhan); font-size: 16px; }
+.goi-y { min-height: 2.7em; line-height: 1.35; text-align: center; color: var(--nhan); font-size: 15px; display: flex; align-items: center; justify-content: center; }
 .hang-nut { display: flex; gap: 10px; }
 .hang-nut .nut { flex: 1; }

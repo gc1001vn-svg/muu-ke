@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coDuong, taoTang, taoVanMoi } from '../src/logic/levelgen';
+import { coDuong, soDich, taoTang, taoVanMoi } from '../src/logic/levelgen';
 import { khoa, khoangCach, langGieng } from '../src/logic/hex';
 
 describe('sinh tầng', () => {
@@ -25,7 +25,20 @@ describe('sinh tầng', () => {
       expect(coDuong(t.o, t.batDau, t.cauThang)).toBe(true);
       expect(khoangCach(t.batDau, t.cauThang)).toBeGreaterThanOrEqual(6);
       for (const n of langGieng(t.batDau)) expect(t.o[khoa(n)]).not.toBe('vuc');
+      // Địch: đúng số lượng, đứng trên đất, cách chỗ bắt đầu ≥ 3, không chung ô, id 1..n.
+      expect(t.dich).toHaveLength(soDich((seed % 8) + 1));
+      expect(new Set(t.dich.map((d) => khoa(d.vi))).size).toBe(t.dich.length);
+      t.dich.forEach((d, i) => {
+        expect(d.id).toBe(i + 1);
+        expect(t.o[khoa(d.vi)]).toBe('dat');
+        expect(khoangCach(d.vi, t.batDau)).toBeGreaterThanOrEqual(3);
+      });
     }
+  });
+
+  it('số địch theo tầng: 2,2,3,3,4,4,5,5; tối đa 6', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8].map(soDich)).toEqual([2, 2, 3, 3, 4, 4, 5, 5]);
+    expect(soDich(20)).toBe(6);
   });
 
   it('coDuong phát hiện đường bị vực chặn', () => {

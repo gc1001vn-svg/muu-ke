@@ -1,7 +1,7 @@
 import type { TrangThai } from './logic/state';
 
 export const KHOA_LUU = 'muu-ke';
-export const PHIEN_BAN_DU_LIEU = 1;
+export const PHIEN_BAN_DU_LIEU = 2; // 2: thêm địch (M2)
 
 export interface CaiDat {
   chamHaiLan: boolean;

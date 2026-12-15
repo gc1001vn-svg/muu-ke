@@ -30,3 +30,36 @@ describe('chạm 2 lần để xác nhận', () => {
     expect(xuLyCham(s, o, null, true).loai).toBe('bo');
   });
 });
+
+import { duBao, hanhDongTai } from '../src/ui/input';
+import { chem, dungBan, h } from './tro-giup';
+
+describe('báo trước kết quả', () => {
+  it('chạm địch kề bên = đẩy, chạm ô trống = đi', () => {
+    const s = dungBan({ nguoi: h(0, 0), dich: [{ id: 1, vi: h(1, 0) }] });
+    expect(hanhDongTai(s, h(1, 0))).toEqual({ kieu: 'day', muc: h(1, 0) });
+    expect(hanhDongTai(s, h(0, 1))).toEqual({ kieu: 'di', toi: h(0, 1) });
+  });
+  it('đẩy xuống vực thì báo rơi vực và giết', () => {
+    const s = dungBan({ nguoi: h(0, 0), vuc: [h(2, 0)], dich: [{ id: 1, vi: h(1, 0) }] });
+    const t = duBao(s, { kieu: 'day', muc: h(1, 0) });
+    expect(t).toContain('rơi vực');
+    expect(t).toContain('giết 1');
+  });
+  it('đứng yên trong ô bị chém thì cảnh báo mất máu', () => {
+    const s = dungBan({
+      nguoi: h(0, 0),
+      dich: [{ id: 1, vi: h(1, 0), bao: chem(3) }, { id: 2, vi: h(-1, 0), mau: 2 }],
+    });
+    expect(duBao(s, { kieu: 'day', muc: h(-1, 0) })).toContain('mất 1 máu');
+    expect(duBao(s, { kieu: 'di', toi: h(0, 1) })).not.toContain('mất');
+  });
+  it('máu 1 mà ăn đòn thì báo THUA', () => {
+    const s = dungBan({
+      nguoi: h(0, 0),
+      mau: 1,
+      dich: [{ id: 1, vi: h(1, 0), bao: chem(3) }, { id: 2, vi: h(-1, 0), mau: 2 }],
+    });
+    expect(duBao(s, { kieu: 'day', muc: h(-1, 0) })).toContain('THUA');
+  });
+});

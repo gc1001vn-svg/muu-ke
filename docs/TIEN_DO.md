@@ -6,7 +6,7 @@ Kế hoạch đầy đủ: `docs/GAME_SPEC.md` mục 6.
 |---|---|---|
 | M0 | Khung dự án, PWA, đưa lên GitHub Pages | ✅ Lên mạng 15/12/2026 — chờ anh thử trên iPhone |
 | M1 | Bàn cờ lục giác, di chuyển, tự lưu | ✅ Xong 15/12/2026 — chờ anh thử trên iPhone |
-| M2 | Lính kiếm, cung thủ, báo đòn, đẩy, máu, thua | ⏳ |
+| M2 | Lính kiếm, cung thủ, báo đòn, đẩy, máu, thua | ✅ Xong 15/12/2026 — chờ anh thử trên iPhone |
 | M3 | Sinh tầng theo seed, 8 tầng, điểm, kỷ lục | ⏳ |
 | M4 | Ném giáo, lính bom, lính khiên, nâng cấp, hoàn tác | ⏳ |
 | M5 | Hướng dẫn, thử thách hằng ngày, cài đặt, chỉnh độ khó | ⏳ |
@@ -31,6 +31,34 @@ Kế hoạch đầy đủ: `docs/GAME_SPEC.md` mục 6.
 - Màn chính: Chơi tiếp (nếu có ván dở) · Ván mới. Hết ván: điểm tạm = tầng × 10, kỷ lục.
 - 37 test. Đo cỡ ô: màn 375×667 (iPhone SE 2/3) ô cao 44,7px; iPhone 13 ô cao 46,5px (yêu cầu ≥ 44).
 - Đã sinh tầng theo seed sớm (vốn của M3) vì cần bàn để đi; M3 thêm địch, nâng cấp, điểm đủ.
+
+## M2 — đã có
+- `src/logic/enemies.ts`: lính kiếm (kề thì báo chém, không thì tiến 1 ô theo đường ngắn nhất, đi vòng vực),
+  cung thủ (thẳng hàng, tầm ≤ 4, không bị chắn thì báo bắn; không thì đi 1 bước về chỗ bắn được, giữ cách ≥ 2).
+- `src/logic/rules.ts`: đẩy (lùi 1 ô; vực → chết; mép/đơn vị khác → mất 1 máu cả hai, không ai đi), lượt địch đúng
+  mục 3.4 (đòn đã báo ra theo id tăng dần → bom (M4) → địch đi rồi báo đòn mới), máu, thua, điểm.
+  `buocNguoiChoi` = chỉ bước 1 (dùng cho test và báo trước).
+- Số địch theo tầng 2,2,3,3,4,4,5,5 (mục 3.5) làm luôn; M2 chỉ có kiếm + cung. Địch đứng cách chỗ bắt đầu ≥ 3 ô.
+- Cầu thang: còn địch → hồi 1 máu. Giết hết → (M4: chọn nâng cấp; hiện chưa được gì).
+- Giao diện: ô đỏ + ✕ ở ô ăn đòn + mũi tên; địch kề bên viền trắng = đẩy được; chạm địch = đẩy.
+  Chạm lần 1 báo trước kết quả bằng cách chạy thử cả lượt (vd "Đẩy địch rơi vực · ⚠ mất 1 máu · giết 1").
+- Màn thua/thắng: tầng, số địch giết, điểm, kỷ lục. Dữ liệu lưu lên phiên bản 2 (ván dở của M1 bị bỏ).
+- 72 test.
+
+### Quyết định thiết kế (M2)
+- **Đòn đi theo địch**: đòn đã báo lưu *hướng*, không lưu ô cố định. Đẩy lính kiếm đang nhắm mình ra xa thì ô đỏ
+  dời theo nó → mình không mất máu. Vẫn đúng câu "đòn đánh vào ô, không đánh vào người": ai đứng ở ô đỏ lúc ra đòn
+  thì ăn đòn. Lý do: nếu ô cố định thì đẩy không bao giờ cứu được mình, mất nửa cái hay của đẩy (giống *Into the Breach*).
+- Cung thủ bắn bay qua vực (vực không chắn tên), chỉ đơn vị chắn.
+- Đi vào cầu thang là qua tầng ngay, địch không kịp ra đòn lượt đó.
+
+## Kiểm tra M2 trên iPhone (anh làm)
+1. Mở app, đợi vài giây, tắt hẳn rồi mở lại để lấy bản mới (dưới màn chính ghi "0.2.0 (M2)").
+2. **Ván mới** → thấy chấm đỏ có kiếm (lính kiếm) và chấm cam có cung (cung thủ).
+3. Đi gần lính kiếm → nó tiến lại, kề mình thì ô mình đứng tô đỏ + ✕.
+4. Chạm lính kiếm (viền trắng) → dòng dưới báo trước kết quả → chạm lần nữa để đẩy.
+5. Thử đẩy địch xuống vực (ô đen) → nó biến mất.
+6. Đứng yên trong ô ✕ (đẩy địch khác) → mất 1 trái tim. Hết tim → màn Thua có điểm.
 
 ## Kiểm tra M1 trên iPhone (anh làm)
 1. Mở app Mưu Kế (hoặc https://gc1001vn-svg.github.io/muu-ke/). Bản mới tự tải khi có mạng: mở app, đợi vài giây, tắt hẳn app rồi mở lại.

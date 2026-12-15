@@ -1,4 +1,5 @@
-import { BAN_KINH, MAU_KHOI_DAU, type LoaiO, type TrangThai } from './state';
+import { BAN_KINH, MAU_KHOI_DAU, type Dich, type LoaiDich, type LoaiO, type TrangThai } from './state';
+import { MAU_DICH, lapKeHoach } from './enemies';
 import { type Hex, khoa, khoangCach, langGieng, tatCaO } from './hex';
 import { taoRng, tronSeed } from './rng';
 
@@ -6,7 +7,16 @@ export interface Tang {
   o: Record<string, LoaiO>;
   batDau: Hex;
   cauThang: Hex;
+  dich: Dich[];
 }
+
+/** Số địch: tầng 1–2: 2 con, cứ 2 tầng thêm 1 con, tối đa 6. */
+export const soDich = (tang: number): number => Math.min(6, 2 + Math.floor((tang - 1) / 2));
+
+/** Loại địch có thể xuất hiện ở tầng này. M4 thêm lính bom (từ tầng 3), lính khiên (từ tầng 5). */
+export const loaiCoThe = (_tang: number): LoaiDich[] => ['kiem', 'cung'];
+
+const DICH_CACH_XA = 3; // địch đứng cách chỗ bắt đầu ít nhất 3 ô
 
 const SO_VUC_IT = 3;
 const SO_VUC_NHIEU = 6;
@@ -49,7 +59,20 @@ export function taoTang(seed: number, tang: number): Tang {
     const soVuc = rng.nguyen(SO_VUC_IT, SO_VUC_NHIEU);
     for (let i = 0; i < soVuc; i++) o[khoa(ungVien[i])] = 'vuc';
 
-    if (coDuong(o, batDau, cauThang)) return { o, batDau, cauThang };
+    if (!coDuong(o, batDau, cauThang)) continue;
+
+    const choDich = rng.tron(
+      cacO.filter((h) => o[khoa(h)] === 'dat' && khoangCach(h, batDau) >= DICH_CACH_XA),
+    );
+    const loai = loaiCoThe(tang);
+    const dich: Dich[] = choDich.slice(0, soDich(tang)).map((vi, i) => {
+      const l = rng.chon(loai);
+      return { id: i + 1, loai: l, vi, mau: MAU_DICH[l], bao: null };
+    });
+    // Báo đòn đầu tầng (chưa di chuyển): ai đã nhắm được người chơi thì báo luôn.
+    const tam = { o, nguoiChoi: { vi: batDau, mau: 1, mauToiDa: 1 }, dich } as TrangThai;
+    for (const d of dich) d.bao = lapKeHoach(tam, d);
+    return { o, batDau, cauThang, dich };
   }
 }
 
@@ -60,6 +83,8 @@ export function taoVanMoi(seed: number): TrangThai {
     tang: 1,
     o: t.o,
     nguoiChoi: { vi: t.batDau, mau: MAU_KHOI_DAU, mauToiDa: MAU_KHOI_DAU },
+    dich: t.dich,
+    soDichGiet: 0,
     luot: 0,
     ketQua: 'dangChoi',
   };

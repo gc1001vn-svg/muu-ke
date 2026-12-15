@@ -1,7 +1,7 @@
 import { TEN_GAME, PHIEN_BAN } from '../thong-tin';
 import type { Hex } from '../logic/hex';
 import { taoVanMoi } from '../logic/levelgen';
-import { apDung, oDiDuoc } from '../logic/rules';
+import { apDung, oDiDuoc, tinhDiem } from '../logic/rules';
 import { SO_TANG, type TrangThai } from '../logic/state';
 import { type DuLieuLuu, ghiLuu } from '../save';
 import { xuLyCham } from './input';
@@ -62,13 +62,15 @@ export function manHinhTran(app: HTMLElement, d: DuLieuLuu): void {
   let boCuc: BoCuc = tinhBoCuc(1, 1);
 
   const ve = () => {
-    const s = d.van!;
+    const s = d.van;
+    if (!s || !vungBan.isConnected) return; // đã rời màn trận
     oTang.textContent = `Tầng ${s.tang}/${SO_TANG}`;
     oMau.innerHTML = traiTim(s);
     veBan(ctx, boCuc, { s, chon, diDuoc: oDiDuoc(s) });
   };
 
   const doKichThuoc = () => {
+    if (!vungBan.isConnected) return quanSat.disconnect();
     const r = vungBan.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     boCuc = tinhBoCuc(r.width, r.height);
@@ -79,10 +81,12 @@ export function manHinhTran(app: HTMLElement, d: DuLieuLuu): void {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ve();
   };
-  new ResizeObserver(doKichThuoc).observe(vungBan);
+  const quanSat = new ResizeObserver(doKichThuoc);
+  quanSat.observe(vungBan);
 
   canvas.addEventListener('pointerup', (e) => {
-    const s = d.van!;
+    const s = d.van;
+    if (!s || s.ketQua !== 'dangChoi') return;
     const r = canvas.getBoundingClientRect();
     const o = oTaiDiem(boCuc, e.clientX - r.left, e.clientY - r.top);
     const pu = xuLyCham(s, chon, o, d.caiDat.chamHaiLan);
@@ -98,24 +102,25 @@ export function manHinhTran(app: HTMLElement, d: DuLieuLuu): void {
       d.van = apDung(s, pu.hanhDong);
       ghiLuu(d); // tự lưu sau mỗi hành động
       oGoiY.textContent = d.van.tang !== tangCu ? `Xuống tầng ${d.van.tang}` : '';
-      if (d.van.ketQua === 'thang') return ketThuc(app, d);
+      if (d.van.ketQua !== 'dangChoi') return ketThuc(app, d);
     }
     ve();
   });
 
   app.querySelector('[data-nut="dung"]')!.addEventListener('click', () => manHinhChinh(app, d));
-  oGoiY.textContent = 'Chạm ô sáng để chọn, chạm lần nữa để đi';
+  oGoiY.textContent = 'Chạm ô sáng để đi, chạm địch kề bên để đẩy';
 }
 
 function ketThuc(app: HTMLElement, d: DuLieuLuu): void {
   const s = d.van!;
-  const diem = s.tang * 10; // M3 sẽ cộng số địch giết
+  const diem = tinhDiem(s);
   d.kyLuc = Math.max(d.kyLuc, diem);
   d.van = null;
   ghiLuu(d);
   app.innerHTML = `
     <div class="tieu-de">
       <h1>${s.ketQua === 'thang' ? 'Thắng!' : 'Thua'}</h1>
+      <p>Tầng ${s.ketQua === 'thang' ? SO_TANG : s.tang}/${SO_TANG} · Giết ${s.soDichGiet} địch</p>
       <p>Điểm: ${diem} · Kỷ lục: ${d.kyLuc}</p>
     </div>
     <div class="vung-nut">
