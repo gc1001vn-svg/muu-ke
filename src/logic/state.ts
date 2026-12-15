@@ -66,6 +66,8 @@ export interface TrangThai {
   tangNay: TangNay;
   /** Đang chờ chọn 1 trong các nâng cấp này (sau khi qua tầng đã giết hết địch). */
   choChon: LoaiNangCap[] | null;
+  /** Không có = ván thường. 'ngay' = thử thách hằng ngày (seed = YYYYMMDD). 'tap' = tầng tập. */
+  loaiVan?: 'ngay' | 'tap';
 }
 
 export type HanhDong =

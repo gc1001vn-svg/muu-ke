@@ -95,3 +95,9 @@ html, body {
 }
 .nut-nang-cap small { font-weight: 400; font-size: 13px; color: var(--mo); }
 .hang-nut .nut { font-size: 16px; padding: 0 4px; }
+.mo { color: var(--mo); font-weight: 400; font-size: 15px; }
+.vung-ban.hinh { flex: 0 0 38vh; margin: 0 -12px; }
+.huong-dan { flex: 1; margin: 8px 2px; font-size: 16px; line-height: 1.5; color: #d7dbe3; overflow-y: auto; }
+.huong-dan b { color: var(--nhan); }
+.nut-nguy { border-color: #7a2d35; color: #ff8a96; }
+.vung-nut .hang-nut .nut { min-height: 48px; }

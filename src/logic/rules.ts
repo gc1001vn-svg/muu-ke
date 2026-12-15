@@ -226,7 +226,7 @@ export function apDung(s: TrangThai, a: HanhDong): TrangThai {
 }
 
 function quaTang(m: TrangThai): TrangThai {
-  if (m.tang >= SO_TANG) return { ...m, ketQua: 'thang' };
+  if (m.tang >= SO_TANG || m.loaiVan === 'tap') return { ...m, ketQua: 'thang' };
   const giatHet = m.dich.length === 0;
   // Chưa giết hết địch: chỉ hồi 1 máu.
   if (!giatHet) m.nguoiChoi.mau = Math.min(m.nguoiChoi.mauToiDa, m.nguoiChoi.mau + 1);

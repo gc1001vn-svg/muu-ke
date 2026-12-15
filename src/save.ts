@@ -13,6 +13,8 @@ export interface DuLieuLuu {
   /** Trạng thái trước hành động vừa làm, để hoàn tác. */
   truoc: TrangThai | null;
   kyLuc: number;
+  /** Điểm cao nhất của thử thách hằng ngày, chỉ giữ ngày gần nhất. */
+  kyLucNgay: { ngay: number; diem: number } | null;
   caiDat: CaiDat;
 }
 
@@ -23,6 +25,7 @@ export const duLieuTrong = (): DuLieuLuu => ({
   van: null,
   truoc: null,
   kyLuc: 0,
+  kyLucNgay: null,
   caiDat: { chamHaiLan: true },
 });
 
@@ -44,5 +47,14 @@ export function ghiLuu(d: DuLieuLuu, kho: Kho = localStorage): void {
     kho.setItem(KHOA_LUU, JSON.stringify(d));
   } catch {
     // Bộ nhớ đầy hoặc bị chặn: bỏ qua, game vẫn chơi tiếp được.
+  }
+}
+
+/** Xoá hết dữ liệu (ván dở, kỷ lục, cài đặt). */
+export function xoaHet(kho: Pick<Storage, 'removeItem'> = localStorage): void {
+  try {
+    kho.removeItem(KHOA_LUU);
+  } catch {
+    // bỏ qua
   }
 }

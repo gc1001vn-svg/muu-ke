@@ -9,7 +9,7 @@ Kế hoạch đầy đủ: `docs/GAME_SPEC.md` mục 6.
 | M2 | Lính kiếm, cung thủ, báo đòn, đẩy, máu, thua | ✅ Xong 15/12/2026 — chờ anh thử trên iPhone |
 | M3 | Sinh tầng theo seed, 8 tầng, điểm, kỷ lục | ✅ Làm dần trong M1, M2, M4 (nút Chơi lại ở M4) |
 | M4 | Ném giáo, lính bom, lính khiên, nâng cấp, hoàn tác | ✅ Xong 15/12/2026 — chờ anh thử trên iPhone |
-| M5 | Hướng dẫn, thử thách hằng ngày, cài đặt, chỉnh độ khó | ⏳ |
+| M5 | Hướng dẫn, thử thách hằng ngày, cài đặt, chỉnh độ khó | ✅ Xong 15/12/2026 trừ chỉnh độ khó (chờ anh chơi thử) |
 
 ## M0 — đã có
 - Vite 8 + TypeScript 7 + vite-plugin-pwa 2 + Vitest 5.
@@ -73,6 +73,25 @@ Kế hoạch đầy đủ: `docs/GAME_SPEC.md` mục 6.
   vào mình để đứng chờ 1 lượt — tránh kẹt cả ván.
 - Lướt: ô giữa phải trống (không vực, không địch); đi ngang qua ô có giáo thì nhặt luôn.
 - Đẩy mạnh: đẩy từng ô một; ô thứ 2 bị chặn thì địch lùi 1 rồi va.
+
+## M5 — đã có
+- **Cách chơi**: 3 trang có hình (Đi · Né và đẩy · Ném giáo), trang cuối có nút **Chơi tầng tập**.
+- **Tầng tập** (`src/logic/modes.ts`): bàn cố định, 1 lính kiếm sát vực + 1 cung thủ; gợi ý từng bước dưới bàn.
+  Tới cầu thang là xong, không tính kỷ lục.
+- **Thử thách hôm nay**: seed = ngày (YYYYMMDD), ai chơi cùng ngày cũng cùng bàn. Kỷ lục riêng của ngày, sang ngày
+  mới thì tính lại. "Chơi tiếp" ghi rõ đang chơi ván thường hay thử thách.
+- **Cài đặt**: bật/tắt chạm 2 lần · Xoá dữ liệu (hỏi lại trước khi xoá).
+- 110 test. Thử trong trình duyệt máy ảo: màn chính, 3 trang hướng dẫn, tầng tập, thử thách, cài đặt, xoá dữ liệu
+  đều chạy, không lỗi.
+- **Chưa làm: chỉnh độ khó.** Người chơi máy thắng 26/40 nhưng nó chơi khác người. Cần anh chơi vài ván rồi
+  báo "dễ quá / khó quá / tầng nào khó" thì mới chỉnh (số địch mỗi tầng, máu, tầm cung, thời gian bom).
+
+## Kiểm tra M5 trên iPhone (anh làm)
+1. Mở app, đợi vài giây, tắt hẳn rồi mở lại (dưới màn chính ghi "0.5.0 (M5)").
+2. **Cách chơi** → lật 3 trang → **Chơi tầng tập** → làm theo gợi ý → tới cầu thang thấy "Xong bài tập!".
+3. **Thử thách hôm nay** → chơi vài nước → ⏸ → màn chính có "Chơi tiếp · Thử thách dd/mm".
+4. **Cài đặt** → tắt "Chạm 2 lần" → vào ván, chạm 1 lần là đi luôn.
+5. Chơi vài ván thường, nhắn lại thấy dễ hay khó.
 
 ## Kiểm tra M4 trên iPhone (anh làm)
 1. Mở app, đợi vài giây, tắt hẳn rồi mở lại (dưới màn chính ghi "0.4.0 (M4)").
