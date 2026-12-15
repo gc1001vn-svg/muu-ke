@@ -65,7 +65,7 @@ Kế hoạch đầy đủ: `docs/GAME_SPEC.md` mục 6.
 - 104 test, gồm `tests/van-tron.test.ts`: người chơi máy (`tests/bot.ts`, nhìn trước 1 lượt) chơi trọn 40 ván,
   kiểm bất biến + tất định. Hiện nó thắng 26/40 — dùng để chỉnh độ khó ở M5.
 
-### Quyết định thiết kế (M4)
+### Quyết định thiết kế (M4) — anh đã đồng ý cả 3 điều ngày 15/12/2026, giữ nguyên, không sửa về như GAME_SPEC
 - **Bom đếm ngược 2 lượt** (GAME_SPEC ghi "nổ ở lượt địch kế tiếp"). Lý do: bom rơi đúng ô mình, bán kính 1,
   mỗi lượt chỉ đi 1 ô → nổ sau 1 lượt thì không bao giờ né được. Đo bằng người chơi máy: nổ sau 1 lượt thắng
   3/40 ván, sau 2 lượt thắng 26/40. Muốn trả lại: đổi `BOM_HEN` trong `src/logic/enemies.ts` về 1.
@@ -85,6 +85,8 @@ Kế hoạch đầy đủ: `docs/GAME_SPEC.md` mục 6.
   đều chạy, không lỗi.
 - **Chưa làm: chỉnh độ khó.** Người chơi máy thắng 26/40 nhưng nó chơi khác người. Cần anh chơi vài ván rồi
   báo "dễ quá / khó quá / tầng nào khó" thì mới chỉnh (số địch mỗi tầng, máu, tầm cung, thời gian bom).
+- Số đo gốc để so khi chỉnh (người chơi máy, 200 ván, seed 1–200, ngày 15/12/2026): thắng 140/200 (70%),
+  còn trung bình 2,84 máu khi thắng. Thua nhiều nhất ở tầng 8 (19 ván) và tầng 5 (14 ván — tầng có lính khiên).
 
 ## Kiểm tra M5 trên iPhone (anh làm)
 1. Mở app, đợi vài giây, tắt hẳn rồi mở lại (dưới màn chính ghi "0.5.0 (M5)").
